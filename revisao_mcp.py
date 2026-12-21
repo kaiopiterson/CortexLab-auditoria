@@ -8,7 +8,7 @@ from resumir import COUNTERS, RULES, number
 
 TOOL = {
     "name": "revisar_contagens",
-    "description": "Classifica cobertura e alertas de um resumo sanitizado sem saúde local.",
+    "description": "Revisa um resumo cortexlab.triagem.1 ou evidências cortexlab.web.1.",
     "inputSchema": {
         "type": "object",
         "properties": {"resumo": {"type": "object"}},
@@ -17,7 +17,40 @@ TOOL = {
 }
 
 
+CONTROLES = ("redireciona_https", "hsts", "csp", "bloqueia_frames", "nosniff",
+             "referrer_policy", "versao_conferida")
+
+
+def revisar_web(r):
+    if set(r) != {"schema", "triagem", "controles", "testes"}:
+        raise ValueError
+    controls, tests = r["controles"], r["testes"]
+    if (not isinstance(controls, dict) or set(controls) - set(CONTROLES)
+            or any(type(v) is not bool and v is not None for v in controls.values())
+            or not isinstance(tests, dict) or set(tests) != {"passaram", "falharam", "pulados"}):
+        raise ValueError
+    for value in tests.values():
+        number(value)
+    static = revisar_estatico(r["triagem"])
+    missing = [k for k in CONTROLES if controls.get(k) is None]
+    failed = [k for k in CONTROLES if controls.get(k) is False]
+    incomplete = bool(missing or static["cobertura_incompleta"] or tests["pulados"]
+                      or not (tests["passaram"] + tests["falharam"])
+                      or controls.get("versao_conferida") is not True)
+    return {"escopo": "web", "triagem": static, "testes": tests,
+            "controles_pendentes": missing, "controles_reprovados": failed,
+            "cobertura_incompleta": incomplete,
+            "revisao_necessaria": bool(incomplete or failed or tests["falharam"]
+                                       or static["revisao_necessaria"])}
+
+
 def revisar(r):
+    if isinstance(r, dict) and r.get("schema") == "cortexlab.web.1":
+        return revisar_web(r)
+    return revisar_estatico(r)
+
+
+def revisar_estatico(r):
     if (not isinstance(r, dict) or set(r) != {
             "schema", "contagem", "por_regra", "cobertura_incompleta"}
             or r["schema"] != "cortexlab.triagem.1"
@@ -31,8 +64,9 @@ def revisar(r):
         number(value)
     total = sum(number(v) for v in rules.values())
     incomplete = bool(r["cobertura_incompleta"] or not c["lidos"] or c["erros_leitura"]
+                      or c["ignorados"] or c["vistos"] != c["lidos"]
                       or c["achados_omitidos"] or rules.get("desconhecido"))
-    return {"cobertura_incompleta": incomplete, "alertas_visiveis": total,
+    return {"escopo": "triagem_estatica", "cobertura_incompleta": incomplete, "alertas_visiveis": total,
             "revisao_necessaria": incomplete or total > 0, "por_regra": rules}
 
 
@@ -49,7 +83,7 @@ def handle(req):
         return error(key, -32602)
     if method == "initialize":
         result = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}},
-                  "serverInfo": {"name": "cortexlab-revisao", "version": "0.1.0"}}
+                  "serverInfo": {"name": "cortexlab-revisao", "version": "0.2.0"}}
     elif method == "ping":
         result = {}
     elif method == "tools/list":

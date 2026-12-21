@@ -9,6 +9,29 @@ from resumir import COUNTERS, summarize
 
 
 class Revisao(unittest.TestCase):
+    def test_web(self):
+        from revisao_mcp import revisar, CONTROLES
+        counts = dict.fromkeys(COUNTERS, 0)
+        counts.update(lidos=2, vistos=2)
+        report = {"schema": "cortexlab.web.1",
+                  "triagem": {"schema": "cortexlab.triagem.1", "por_regra": {},
+                              "contagem": counts, "cobertura_incompleta": False},
+                  "testes": {"passaram": 1, "falharam": 0, "pulados": 0},
+                  "controles": dict.fromkeys(CONTROLES, True)}
+        self.assertFalse(revisar(report)["revisao_necessaria"])
+        report["testes"]["falharam"] = 1
+        self.assertTrue(revisar(report)["revisao_necessaria"])
+        report["testes"]["falharam"] = 0
+        report["controles"]["hsts"] = False
+        self.assertEqual(revisar(report)["controles_reprovados"], ["hsts"])
+        report["controles"]["hsts"] = None
+        self.assertTrue(revisar(report)["cobertura_incompleta"])
+        self.assertEqual(revisar(report)["controles_pendentes"], ["hsts"])
+        for invalid in (1, "true", {}):
+            report["controles"]["hsts"] = invalid
+            with self.assertRaises(ValueError):
+                revisar(report)
+
     def test_stdio(self):
         config = os.getenv("CORTEXLAB_TEST_PLUGIN")
         if config:
