@@ -9,6 +9,11 @@ Python 3.9 ou superior, apenas biblioteca padrão.
 
 Veja também o [guia de integração com LLMs e agentes](docs/guia-llms-e-agentes.md), com resumo filtrado e exemplo de Ollama local.
 
+## Inventário SBOM offline
+
+O módulo [`sbom/`](sbom/README.md) gera CycloneDX privado de lockfiles npm/Pipenv
+com política local de licenças e resumo sem metadados de componentes.
+
 ## Rodar localmente
 
     python3 -m unittest -v teste teste_monitor teste_pipeline
@@ -53,3 +58,10 @@ Não audita só o que está em stage e não bloqueia por quantidade de achados.
 O hook falha se a regressão falhar ou se o pipeline não conseguir gerar o resumo.
 
 Ruff é opcional; o pyproject.toml não configura instalação do aplicativo.
+
+## Auditoria IaC offline
+
+O módulo [`iac/`](iac/README.md) revisa planos Terraform, templates CloudFormation
+e manifests Kubernetes já exportados para JSON. Exige RoE confirmado e entrega
+apenas contagens e IDs de regra. Não acessa provedores, não executa código e
+não altera o pipeline padrão. O guia explica os formatos e limites.
