@@ -70,3 +70,10 @@ não altera o pipeline padrão. O guia explica os formatos e limites.
 
 O módulo [avaliar/](avaliar/README.md) avalia capturas de teste com contratos
 fixos, sem rede nem execução de ferramentas, e retorna contagens e IDs.
+
+## Integridade de artefatos e triagem de segredos
+
+- [`supply/`](supply/README.md): checksums e consistência de campos de proveniência, sem autenticar assinaturas ou atribuir nível SLSA.
+- [`segredos/`](segredos/README.md): detecção passiva de indicadores, com RoE explícito e resumo sem valores, caminhos ou hashes de credenciais.
+
+Veja a [matriz de cobertura e limites](docs/cobertura-e-limites.md) antes de usar em homologação.

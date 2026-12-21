@@ -41,3 +41,9 @@ iac-relatorios/
 avaliar-resumo*.json
 avaliar-relatorios/
 avaliar-fixtures/
+
+# Relatórios locais de integridade e segredos
+supply-resumo*.json
+supply-relatorios/
+segredos-resumo*.json
+segredos-relatorios/
