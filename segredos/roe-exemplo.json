@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "roe_id": "segredos-lab-01",
+  "expires_at": "2027-01-01T12:00:00Z",
+  "alvo": "/home/operador/copia",
+  "arquivos": [
+    "deploy/config.yaml",
+    ".env.example"
+  ],
+  "padroes_permitidos": [
+    "AWS_ACCESS_KEY",
+    "GITHUB_TOKEN"
+  ],
+  "validacao_ativa": false
+}

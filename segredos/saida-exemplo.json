@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "mode": "segredos_passivo",
+  "status": "revisar",
+  "counts": {
+    "arquivos_em_escopo": 2,
+    "arquivos_lidos": 2,
+    "arquivos_omitidos": 0
+  },
+  "rule_ids": [
+    "SEC002"
+  ],
+  "findings": {
+    "SEC002": 1
+  }
+}

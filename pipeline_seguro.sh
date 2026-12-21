@@ -3,7 +3,10 @@ set -euo pipefail
 umask 077
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
-[[ $# -eq 2 ]] || fail 'Uso: bash pipeline_seguro.sh COPIA_LOCAL DIRETORIO_PRIVADO_EXISTENTE'
+[[ $# -eq 2 || $# -eq 6 ]] || fail 'Uso: bash pipeline_seguro.sh COPIA_LOCAL SAIDA_PRIVADA [--segredos-roe ROE --confirm-scope HASH]'
+if [[ $# -eq 6 ]]; then
+    [[ "$3" == --segredos-roe && "$5" == --confirm-scope ]] || fail 'Opções de escopo inválidas.'
+fi
 
 [[ -d "$1" && ! -L "$1" ]] || fail 'Origem inválida: informe uma pasta, não um link.'
 [[ -d "$2" && ! -L "$2" ]] || fail 'Crie primeiro uma pasta privada de saída, fora da origem.'
@@ -23,6 +26,13 @@ sys.exit(0 if info.st_uid == os.getuid() and not stat.S_IMODE(info.st_mode) & 0o
 PY_CHECK
 
 scripts=$(cd -- "$(dirname -- "$0")" && pwd -P)
+projecao_com_segredos() {
+    # Carrega apenas módulos do checkout da ferramenta, nunca do alvo.
+    python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from segredos.report import pipeline; sys.exit(pipeline(sys.argv[2:]))' "$scripts" "$@"
+}
+if [[ $# -eq 6 ]]; then
+    projecao_com_segredos validate "$origem" "$4" "$6" || fail 'RoE de segredos recusado. Nada foi publicado.'
+fi
 run=$(mktemp -d -- "$destino/execucao.XXXXXXXX")
 tmp="$run/.resumo.tmp"
 cleanup() {
@@ -33,9 +43,16 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if ! python3 -I "$scripts/auditar.py" "$origem" |
-     python3 -I "$scripts/resumir.py" - > "$tmp"; then
-    fail 'Auditoria ou sanitização falhou. Nenhum relatório final foi publicado.'
+if [[ $# -eq 6 ]]; then
+    if ! python3 -I "$scripts/auditar.py" "$origem" |
+        projecao_com_segredos merge "$origem" "$4" "$6" > "$tmp"; then
+        fail 'Auditoria ou sanitização falhou. Nenhum relatório final foi publicado.'
+    fi
+else
+    if ! python3 -I "$scripts/auditar.py" "$origem" |
+        python3 -I "$scripts/resumir.py" - > "$tmp"; then
+        fail 'Auditoria ou sanitização falhou. Nenhum relatório final foi publicado.'
+    fi
 fi
 [[ -s "$tmp" ]] || fail 'Sanitização produziu saída vazia.'
 mv -- "$tmp" "$run/sanitizado.json"

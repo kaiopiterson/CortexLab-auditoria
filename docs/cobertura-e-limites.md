@@ -7,7 +7,7 @@
 | sbom/ | Inventário CycloneDX 1.6 para npm v2/v3 e Pipenv; política local declarativa de licenças | Não resolve dependências, não consulta CVEs e não cobre outros ecossistemas. |
 | avaliar/ | Contratos fixos sobre respostas sintéticas capturadas | Não se conecta automaticamente a modelos; não automatiza jailbreak nem extração. |
 | supply/ | SHA-256 e consistência de campos de proveniência | Não autentica assinaturas, não roda Cosign e não atribui nível SLSA. |
-| segredos/ | Triagem passiva de formatos; relatório por ID e contagem | Não valida credenciais, não inspeciona histórico e roda como etapa explícita, separada do pipeline padrão. |
+| segredos/ | Triagem passiva, padrões confirmados no RoE; etapa opcional no pipeline | Não valida credenciais e não inspeciona histórico. |
 
 Antes de usar em homologação: revisar o RoE, verificar permissões e retenção
 dos relatórios e rodar a suíte completa com dados sintéticos. Para um selo

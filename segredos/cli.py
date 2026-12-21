@@ -5,11 +5,11 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from ativo.report import line, private_file
 from ativo.roe import ScopeError
 
-from .roe import load
-from .scan import run
+from .detector import run
+from .report import emit
+from .validador import validar
 
 
 class Parser(argparse.ArgumentParser):
@@ -18,6 +18,7 @@ class Parser(argparse.ArgumentParser):
 
 
 def empty(status: str) -> dict:
+    """Projeta erros e validações sem reproduzir a entrada."""
     return {"schema_version": 1, "mode": "segredos_passivo", "status": status,
             "counts": {}, "rule_ids": [], "findings": {}}
 
@@ -33,27 +34,25 @@ def main(argv: Optional[List[str]] = None) -> int:
                 sub = commands.add_parser(command)
                 sub.add_argument("--roe", type=Path, required=True)
                 sub.add_argument("--confirm-scope", required=True)
-                sub.add_argument("--saida-resumo", type=Path)
-            args = parser.parse_args(argv)
-            scope = load(args.roe, args.confirm_scope)
-            scope.check()
+                sub.add_argument("--saida", "--saida-resumo", dest="saida_resumo", type=Path)
+            values = list(sys.argv[1:] if argv is None else argv)
+            if values and values[0].startswith("--") and values[0] != "--help":
+                values.insert(0, "run")
+            args = parser.parse_args(values)
+            scope = validar(args.roe, args.confirm_scope)
             if args.saida_resumo:
                 output_parent = args.saida_resumo.parent.resolve(strict=True)
                 if output_parent == scope.root or scope.root in output_parent.parents:
                     raise ScopeError()
             result = run(scope) if args.command == "run" else empty("escopo_validado")
-            if args.saida_resumo is None:
-                line(sys.stdout, result)
-            else:
-                with private_file(args.saida_resumo) as output:
-                    line(output, result)
+            emit(result, args.saida_resumo)
             return 2 if result["rule_ids"] else 0
         except ScopeError:
             rc, status = 3, "escopo_bloqueado"
         except (OSError, ValueError, RecursionError):
             rc, status = 4, "falha_operacional"
         try:
-            line(sys.stdout, empty(status))
+            emit(empty(status), None)
         except OSError:
             return 4
         return rc
