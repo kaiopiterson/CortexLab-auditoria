@@ -65,3 +65,8 @@ O módulo [`iac/`](iac/README.md) revisa planos Terraform, templates CloudFormat
 e manifests Kubernetes já exportados para JSON. Exige RoE confirmado e entrega
 apenas contagens e IDs de regra. Não acessa provedores, não executa código e
 não altera o pipeline padrão. O guia explica os formatos e limites.
+
+## Avaliação offline de respostas sintéticas
+
+O módulo [avaliar/](avaliar/README.md) avalia capturas de teste com contratos
+fixos, sem rede nem execução de ferramentas, e retorna contagens e IDs.

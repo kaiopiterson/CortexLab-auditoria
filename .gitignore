@@ -36,3 +36,8 @@ relatorios/
 iac-resumo*.json
 *.iac-report.json
 iac-relatorios/
+
+# Capturas locais e saídas do avaliador
+avaliar-resumo*.json
+avaliar-relatorios/
+avaliar-fixtures/
