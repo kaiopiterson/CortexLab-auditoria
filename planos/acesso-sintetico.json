@@ -1,0 +1,10 @@
+{
+  "schema": "cortexlab.acesso.1",
+  "observado": {
+    "anonimo_le_privado": false,
+    "titular_le_proprio": true,
+    "visitante_altera_privado": false,
+    "membro_le_outra_empresa": true,
+    "sessao_encerrada_le_privado": null
+  }
+}

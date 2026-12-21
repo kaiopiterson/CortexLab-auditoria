@@ -11,6 +11,13 @@ exigem POSIX (Linux ou WSL). Licença [Apache-2.0](LICENSE).
 
 ## Visão geral
 
+O [plugin MCP 0.3.0](docs/revisao-mcp.md) oferece `revisar_contagens` e
+`avaliar_acesso`. O [guia de avaliação de acesso](docs/modo-ativo.md)
+explica o [agente](agente/orquestrador_deterministico.py), o
+[gateway](gateway/policy_engine.py), o [contrato MCP](mcp_servers/acesso.py)
+e o [plano sintético](planos/acesso-sintetico.json). A avaliação usa
+observações fornecidas pelo operador e não faz requisições.
+
 Ferramentas pequenas e independentes sobre um núcleo comum (consentimento por
 hash de RoE, escopo e escrita privada). Cada uma lê só o que o RoE autoriza e
 emite **apenas contagens e IDs** — nunca valores, caminhos ou trechos. Detalhes

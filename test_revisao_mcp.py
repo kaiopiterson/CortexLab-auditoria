@@ -56,7 +56,8 @@ class Revisao(unittest.TestCase):
         results = list(map(json.loads, out.splitlines()))
         self.assertEqual([x["id"] for x in results], [0, 2, 3, 4, 5, 6])
         self.assertIn("tools", results[0]["result"]["capabilities"])
-        self.assertEqual([t["name"] for t in results[1]["result"]["tools"]], ["revisar_contagens"])
+        self.assertEqual([t["name"] for t in results[1]["result"]["tools"]],
+                         ["revisar_contagens", "avaliar_acesso"])
         review = json.loads(results[2]["result"]["content"][0]["text"])
         self.assertTrue(review["cobertura_incompleta"])
         self.assertEqual(review["alertas_visiveis"], 1)

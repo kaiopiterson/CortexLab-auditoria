@@ -1,8 +1,10 @@
-# CortexLab Auditoria v0.3 RC1: guia de uso com LLMs e agentes
+# CortexLab Auditoria — guia de uso com LLMs e agentes
 
 ## O que existe hoje
 
-Na v0.3 RC1, a interface é **CLI → JSON → revisão**. Não há servidor MCP, controle por chat, integração automática com provedor nem agente autônomo. Use o clone deste repositório na versão v0.3 RC1. O processo abaixo cobre verificações defensivas e regressões funcionais. Não inclui procedimentos de invasão, exploração, descoberta automática de alvos ou injeção de tráfego de ataque.
+A interface CLI → JSON → revisão pode ser usada com o [plugin MCP](revisao-mcp.md).
+O agente determinístico compara [observações de acesso](modo-ativo.md) com uma
+política fixa. A revisão funciona sem provedor de modelos.
 
 ## 1. Rodar no servidor autorizado
 
@@ -54,15 +56,19 @@ Troque qwen3:4b pelo nome exato de um modelo local instalado. Não faça bind ex
 | Agente avaliador | Skill + resumo filtrado | Hipóteses, prioridades e correções sugeridas | Só leitura; sem terminal, navegador ou acesso ao serviço |
 | Revisor humano | Resumo + relatório privado original | Decisão de corrigir, descartar ou investigar | Confirma ambiente, evidência e responsável |
 
-Se o orquestrador aceita skills, adicione skills/triagem-defensiva como skill do **avaliador**. Se não aceita, use o conteúdo do SKILL.md como instrução fixa e entregue resumo.json como dado separado. Abra o modelo sem lista de ferramentas; não dê acesso ao diretório de relatórios. Se futuramente houver um MCP, prefira apenas uma ferramenta de leitura, como obter_resumo_execucao(id), que retorne JSON já filtrado, IDs de execução validados e controle de acesso. Não exponha execução de shell, caminhos arbitrários, URLs, seleção de alvos ou aplicação de patches. Este guia não instala nem implementa esse MCP.
+Use a [skill de revisão](../skills/revisao/SKILL.md) com os objetos sanitizados
+aceitos por revisar_contagens ou avaliar_acesso. O diretório de relatórios
+brutos deve permanecer fora do alcance do modelo.
 
 Referência para apontamentos: CFG001 execução privilegiada; CFG002 montagem do socket Docker; CFG003 permissões amplas no CI; CFG004 validação TLS desativada; CFG005 depuração habilitada; CFG006 padrão de CORS aberto; CFG007 isenção de CSRF em Django; INV001 indicador de inventário criptográfico, não falha confirmada. O modelo não pode indicar arquivo e linha com base apenas no resumo. O revisor usa os arquivos privados para isso.
 
 ## 4. Cadência e aceitação
 
 - **A cada mudança:** triagem estática em cópia autorizada. Refaça após correções e compare com baseline do mesmo escopo. Mantenha status de cobertura separado do número de alertas.
-- **A cada 15 minutos, se ativado:** só a checagem local de saúde, conforme o README da v0.3 RC1. Limite a uma execução por vez. Investigue falhas persistentes; não envie todo o log ao LLM nem trate erro de transporte como incidente de segurança.
+- **Monitor local opcional** — consulte o README e limite a uma execução por vez.
+  Investigue falhas persistentes sem enviar o log bruto ao modelo.
 - **Testes funcionais já autorizados:** em homologação com contas fictícias, confira o que cada perfil deve ver e que ações previstas pode executar. Use critérios de aceite independentes e fluxos normais da aplicação. Não use dados reais nem envie mensagens externas no piloto.
-- **Pronto para repetir:** o relatório bruto não sai do servidor; o resumo não contém caminhos/trechos/segredos; o agente não tem ferramentas; nenhum teste alterou produção. Uma resposta HTTP 200 não prova que a aplicação esteja segura.
+- **Revisão** — confirme que o resumo não contém caminhos, trechos ou segredos.
+  Uma resposta HTTP 200 não prova que a aplicação esteja segura.
 
 Fontes: API de chat do Ollama (https://docs.ollama.com/api/chat) e guia NIST de migração pós-quântica (https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/).

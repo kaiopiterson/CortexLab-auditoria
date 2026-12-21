@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from resumir import COUNTERS, RULES, number
+from mcp_servers import acesso
 
 TOOL = {
     "name": "revisar_contagens",
@@ -83,17 +84,22 @@ def handle(req):
         return error(key, -32602)
     if method == "initialize":
         result = {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}},
-                  "serverInfo": {"name": "cortexlab-revisao", "version": "0.2.0"}}
+                  "serverInfo": {"name": "cortexlab-revisao", "version": "0.3.0"}}
     elif method == "ping":
         result = {}
     elif method == "tools/list":
-        result = {"tools": [TOOL]}
+        result = {"tools": [TOOL, acesso.TOOL]}
     elif method == "tools/call":
         args = params.get("arguments")
-        if params.get("name") != TOOL["name"] or not isinstance(args, dict) or set(args) != {"resumo"}:
-            return error(key, -32602)
         try:
-            result = {"content": [{"type": "text", "text": json.dumps(revisar(args["resumo"]))}]}
+            if params.get("name") == acesso.TOOL["name"]:
+                report = acesso.call(args)
+            elif (params.get("name") == TOOL["name"] and isinstance(args, dict)
+                  and set(args) == {"resumo"}):
+                report = revisar(args["resumo"])
+            else:
+                return error(key, -32602)
+            result = {"content": [{"type": "text", "text": json.dumps(report)}]}
         except ValueError:
             return error(key, -32602)
     else:

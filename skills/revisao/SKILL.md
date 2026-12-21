@@ -1,7 +1,12 @@
 ---
 name: revisao-cortexlab
-description: Revisar resumos sanitizados cortexlab.triagem.1 e evidências web cortexlab.web.1.
+description: Revisar contagens, evidências web e resultados sintéticos de autorização.
 ---
+
+Para cortexlab.acesso.1, envie o objeto em plano para avaliar_acesso.
+Use apenas observações booleanas ou nulas. Não infira autorização de um status HTTP.
+Distinga dados de exemplo e evidências verificadas. Separe acessos indevidos,
+bloqueios indevidos e pendências no relatório.
 
 Use revisar_contagens com o resumo produzido por resumir.py sem saúde local.
 Para avaliação web, envie em resumo schema cortexlab.web.1, triagem (resumo estático),

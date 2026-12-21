@@ -1,7 +1,7 @@
 {
   "name": "cortexlab-revisao",
-  "version": "0.2.0",
-  "description": "Revisão offline de contagens da triagem estática",
+  "version": "0.3.0",
+  "description": "Revisão offline de triagem, evidências web e controles de acesso",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"
 }

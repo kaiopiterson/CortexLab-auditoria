@@ -8,8 +8,8 @@ root = Path(__file__).resolve().parent
 catalog = Path(sys.argv[1]).resolve()
 plugin = catalog / "revisao"
 catalog.mkdir(parents=True, exist_ok=False)
-for folder in (".codex-plugin", "skills"):
-    shutil.copytree(root / folder, plugin / folder)
+for folder in (".codex-plugin", "skills", "agente", "gateway", "mcp_servers"):
+    shutil.copytree(root / folder, plugin / folder, ignore=shutil.ignore_patterns("__pycache__"))
 for name in ("resumir.py", "revisao_mcp.py"):
     shutil.copyfile(root / name, plugin / name)
 server = {"command": sys.executable, "args": ["-I", "-B", str(plugin / "revisao_mcp.py")]}
