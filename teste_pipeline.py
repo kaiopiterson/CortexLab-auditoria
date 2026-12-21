@@ -118,6 +118,67 @@ class Pipeline(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(r.stdout, "")
 
+    def test_merge_sbom_agrega_resumo_sem_vazar_componentes(self):
+        from datetime import datetime, timedelta, timezone
+
+        from sbom.roe import canonical_digest
+
+        root = self.origin.resolve()
+        (self.origin / "package-lock.json").write_text(json.dumps({
+            "lockfileVersion": 3,
+            "packages": {
+                "": {"name": "projeto", "version": "1.0.0"},
+                "node_modules/left-pad": {
+                    "version": "1.3.0", "license": "MIT",
+                    "resolved": "https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz"},
+                "node_modules/copyleft-lib": {
+                    "version": "3.0.0", "license": "AGPL-3.0-only",
+                    "resolved": "https://registry.npmjs.org/copyleft-lib/-/copyleft-lib-3.0.0.tgz"},
+                "node_modules/mystery-lib": {
+                    "version": "0.4.2",
+                    "resolved": "https://registry.npmjs.org/mystery-lib/-/mystery-lib-0.4.2.tgz"},
+            },
+        }), encoding="utf-8")
+        expires = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        roe = {"schema_version": 1, "expires_at": expires, "root": str(root),
+               "lockfiles": ["package-lock.json"],
+               "policy": {"allow": ["MIT"], "deny": ["AGPL-3.0-only"]}}
+        roe_path = self.base / "sbom-roe.json"
+        roe_path.write_text(json.dumps(roe), encoding="utf-8")
+        digest = canonical_digest(roe)
+        r = subprocess.run(
+            ["bash", str(PROJETO / "pipeline_seguro.sh"), str(self.origin), str(self.output),
+             "--sbom-roe", str(roe_path), "--confirm-scope", digest],
+            capture_output=True, text=True, timeout=15, cwd=self.base,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = Path(r.stdout.strip())
+        raw = out.read_text()
+        data = json.loads(raw)
+        # O resumo estático sanitizado continua presente.
+        self.assertEqual(data["por_regra"], {"CFG006": 3, "CFG007": 2})
+        # O agregado do SBOM traz só contagens e IDs fixos.
+        self.assertEqual(data["sbom"]["rule_ids"], ["SBOM001", "SBOM002"])
+        self.assertEqual(data["sbom"]["findings"], {"SBOM001": 1, "SBOM002": 1})
+        self.assertEqual(data["sbom"]["counts"]["componentes"], 3)
+        # Nada de bruto: nem marcador do alvo nem nomes de componentes vazam.
+        self.assertNotIn(MARCADOR, raw)
+        self.assertNotIn("copyleft-lib", raw)
+        self.assertNotIn("mystery-lib", raw)
+
+    def test_merge_sbom_roe_invalido_nao_publica(self):
+        (self.origin / "package-lock.json").write_text("{}", encoding="utf-8")
+        roe_path = self.base / "sbom-roe.json"
+        roe_path.write_text(json.dumps({"schema_version": 1}), encoding="utf-8")
+        r = subprocess.run(
+            ["bash", str(PROJETO / "pipeline_seguro.sh"), str(self.origin), str(self.output),
+             "--sbom-roe", str(roe_path), "--confirm-scope", "0" * 64],
+            capture_output=True, text=True, timeout=15, cwd=self.base,
+        )
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertEqual(list(self.output.iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

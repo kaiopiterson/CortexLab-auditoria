@@ -78,3 +78,19 @@ nomes de origens e metadados livres nunca são copiados.
 Referências: [CycloneDX JSON 1.6](https://cyclonedx.org/docs/1.6/json/) e
 [package-lock.json do npm](https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json),
 [Pipfile.lock no Pipenv](https://pipenv.pypa.io/en/latest/faq.html).
+
+## Integração opcional ao pipeline estático
+
+Assim como `segredos/`, o `sbom/` pode anexar seu resumo sanitizado ao relatório
+final do pipeline, sem gravar nada bruto. Confirme um RoE cuja raiz seja igual à
+cópia autorizada da auditoria estática:
+
+~~~bash
+bash pipeline_seguro.sh /caminho/copia /pasta/privada/existente \
+  --sbom-roe "$ROE" --confirm-scope "$SCOPE"
+~~~
+
+O auditor estático passa pelo sanitizador existente e o módulo acrescenta apenas
+o objeto agregado `sbom` (contagens e IDs; nunca os componentes). Um RoE inválido
+bloqueia o início e qualquer falha impede a publicação do JSON final. A opção é
+alternativa à de `--segredos-roe`; cada execução usa um módulo por vez.
