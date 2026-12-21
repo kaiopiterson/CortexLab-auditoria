@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "mode": "ativo_autorizado",
+  "roe_id": "lab-pentest-01",
+  "status": "revisar",
+  "counts": {
+    "propostas": 1,
+    "autorizadas": 1,
+    "executadas": 1,
+    "negadas": 0,
+    "fora_de_escopo": 0,
+    "ferramenta_ausente": 0,
+    "erros": 0,
+    "sinais": 4
+  },
+  "por_perfil": {
+    "nmap_servicos": {
+      "portas_abertas": 2,
+      "servicos_identificados": 2
+    }
+  }
+}
