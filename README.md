@@ -1,31 +1,27 @@
-# CortexLab Auditoria Defensiva v0.1
+# CortexLab Auditoria Defensiva v0.2
 
-Primeira entrega portátil, sem instalação de dependências. Requer Python 3.9+.
-Não usa rede, não executa código do projeto lido, não tenta login, não explora falhas e não altera o alvo. Os apontamentos são candidatos, não vulnerabilidades confirmadas nem prova de segurança. Use uma cópia local estável, com permissões de leitura mínimas, sem dados de clientes e sem segredos.
+Python 3.9 ou superior, apenas biblioteca padrão.
 
-## 1. Executar no servidor, sem instalar na produção
+- auditar.py: triagem estática offline da v0.1; retorna candidatos, não CVEs confirmadas. Rode sobre cópia local autorizada e estável; a saída pode conter caminhos privados. Veja README-v01.md para limites.
+- monitor_local.py: uma requisição HTTP GET por execução, apenas em 127.0.0.1 e nas rotas fixas /health, /healthz ou /readyz. Checa HTTP 200 e ausência de Set-Cookie. Não segue redirecionamentos e não coleta corpo, valores de cabeçalhos, endereço ou exceções. Não testa TLS, autenticação, exploração, nem conectividade externa.
+- inventario-cripto.csv: inventário manual para preparação pós-quântica da v0.1.
+- skills/triagem-defensiva/SKILL.md: instruções para triagem humana assistida por um LLM de sua escolha. Nenhuma integração ou redirecionamento para um provedor é automático.
 
-Clone o repositório ou baixe e extraia o ZIP do GitHub. No terminal, entre na pasta do projeto e valide a execução:
+Veja também o [guia de integração com LLMs e agentes](docs/guia-llms-e-agentes.md), com resumo filtrado e exemplo de Ollama local.
+
+## Rodar localmente
 
     python3 teste.py
-    python3 auditar.py fixtures
+    python3 teste_monitor.py
+    python3 auditar.py /caminho/copia-local > /caminho/privado/auditoria.json
+    python3 monitor_local.py --porta 3101 --rota /health
 
-Depois faça a primeira leitura de um clone/cópia local de homologação:
+Use uma instância de homologação cujo endpoint seja esperado como público apenas no contexto local, sem depender de autenticação nem criar sessão. A porta 3101 é apenas exemplo. Não mude a exposição do serviço para usar este kit. O monitor retorna 0 em sucesso e 2 quando a execução precisa de revisão.
 
-    python3 auditar.py /caminho/meu-projeto-homolog > auditoria.json
+## Rodar continuamente na máquina autorizada
 
-No Windows, substitua python3 por py -3 e use o caminho da cópia. Grave a saída fora da pasta auditada. O JSON não inclui trechos dos arquivos nem valores encontrados, mas revela nomes, caminhos relativos e referências; mantenha-o privado. Não suba a ferramenta como serviço. Conteúdo com mais de 512 KiB, arquivos binários, certas pastas geradas e arquivos sensíveis comuns são ignorados. Limite de 50 mil arquivos visitados e 5 mil achados. Não distingue automaticamente código ativo, testes e exemplos. Não é sandbox para um diretório sendo modificado por terceiros.
+Depois de validar manualmente a rota e a porta, no cron do usuário não privilegiado:
 
-## 2. Ordem do piloto
+    */15 * * * * umask 077; /usr/bin/python3 /opt/cortexlab-auditoria/monitor_local.py --porta 3101 --rota /health >> "$HOME/.cortexlab-saude.jsonl"
 
-1. Reserve 25 min para revisar configuração de contêiner, CI e transporte; pausa de 5 min.
-2. Escolher até três achados e registrar arquivo/linha, ambiente, evidência, correção, responsável e como verificar a correção. Não corrigir automaticamente.
-3. Validar código corrigido em ambiente isolado, com testes funcionais já autorizados: acessar páginas públicas, entrar com duas contas fictícias permitidas e confirmar que permissões e dados seguem os requisitos declarados. Usar apenas fluxos esperados do produto, sem payloads ou sondagem. Em fluxos com e-mail, use uma caixa de teste sem entrega externa.
-4. Rode novamente no mesmo escopo e compare. Ausência de um achado pode indicar mudança de cobertura. Para análise de dependências, gere e avalie um SBOM com ferramentas aprovadas. Esta versão lista arquivos, não consulta CVEs.
-
-## 3. Preparação pós-quântica
-
-Use inventario-cripto.csv como ficha manual. Comece por HTTPS no proxy/túnel, assinatura/autenticação, SSH, backups e dependências. Identifique onde termina o TLS e quem é responsável, inclusive serviços gerenciados. Separe o que o código sugere do que a configuração/documentação confirma. Não colete material de chave ou credenciais. Anote retenção, fornecedor, compatibilidade, homologação e plano de reversão. Não tire conclusões só do nome de um algoritmo, nem faça troca automática: use implementações mantidas e padrões existentes.
-
-- NIST NCCoE: https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/
-- NIST CSRC: https://csrc.nist.gov/projects/post-quantum-cryptography
+Ajuste os caminhos absolutos e configure rotação/retenção do arquivo. Cada linha é uma execução. Não trate uma falha isolada como incidente: cheque duas consecutivas antes de abrir triagem. Para a análise estática, rode em CI da sua cópia autorizada ou após alterações; não publique o JSON. No Windows, use o Agendador de Tarefas com o executável Python e os mesmos argumentos, enviando stdout para arquivo privado por um script local. Agendamento, alertas, modelo e uso em aplicações reais não vêm ativados.
