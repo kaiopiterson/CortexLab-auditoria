@@ -1,0 +1,47 @@
+# Exemplo de CI: roda a suíte de testes offline do CortexLab-auditoria.
+# NÃO executa a triagem contra dados reais no CI; apenas valida a regressão
+# com fixtures sintéticos. Não requer segredos nem acesso de rede além do
+# checkout e do setup do Python.
+name: cortexlab-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Rodar a suíte offline
+        run: bash run_tests.sh
+
+  # Opcional: triagem estática do próprio repositório (apenas candidatos).
+  # Não publica o JSON; usa pasta temporária privada e a descarta.
+  triagem:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Triagem estática offline (não falha o build por achados)
+        run: |
+          umask 077
+          dir="$(mktemp -d)"
+          bash pipeline_seguro.sh . "$dir" >/dev/null
+          echo "Triagem concluída; resumo privado não publicado."

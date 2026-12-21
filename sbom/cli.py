@@ -9,6 +9,7 @@ from typing import List, Optional
 from ativo.report import line, private_file
 from ativo.roe import ScopeError
 
+from . import __version__
 from .inventory import collect
 from .policy import project
 from .roe import load, read_lock
@@ -25,6 +26,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         try:
             p = Parser(description=__doc__)
+            p.add_argument("--version", action="version",
+                           version=f"cortexlab-auditoria {__version__}")
             modes = p.add_subparsers(dest="action", required=True)
             for mode in ("run", "validate"):
                 sub = modes.add_parser(mode)

@@ -9,7 +9,7 @@ from typing import List, Optional
 from ativo.report import line, private_file
 from ativo.roe import ScopeError
 
-from . import roe, rules
+from . import __version__, roe, rules
 
 
 class Parser(argparse.ArgumentParser):
@@ -25,6 +25,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         try:
             parser = Parser(description=__doc__)
+            parser.add_argument("--version", action="version",
+                                version=f"cortexlab-auditoria {__version__}")
             subs = parser.add_subparsers(dest="action", required=True)
             for command in ("validate", "run"):
                 sub = subs.add_parser(command)

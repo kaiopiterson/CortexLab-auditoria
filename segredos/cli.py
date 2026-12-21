@@ -7,6 +7,7 @@ from typing import List, Optional
 
 from ativo.roe import ScopeError
 
+from . import __version__
 from .detector import run
 from .report import emit
 from .validador import validar
@@ -29,6 +30,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         try:
             parser = Parser(description=__doc__)
+            parser.add_argument("--version", action="version",
+                                version=f"cortexlab-auditoria {__version__}")
             commands = parser.add_subparsers(dest="command", required=True)
             for command in ("validate", "run"):
                 sub = commands.add_parser(command)
@@ -36,7 +39,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 sub.add_argument("--confirm-scope", required=True)
                 sub.add_argument("--saida", "--saida-resumo", dest="saida_resumo", type=Path)
             values = list(sys.argv[1:] if argv is None else argv)
-            if values and values[0].startswith("--") and values[0] != "--help":
+            if values and values[0].startswith("--") and values[0] not in ("--help", "--version"):
                 values.insert(0, "run")
             args = parser.parse_args(values)
             scope = validar(args.roe, args.confirm_scope)

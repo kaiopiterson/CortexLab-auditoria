@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "mode": "sbom_offline",
+  "status": "revisar",
+  "counts": {
+    "lockfiles": 1,
+    "componentes": 4,
+    "permitidas": 2,
+    "bloqueadas": 1,
+    "inconclusivas": 1,
+    "entradas_omitidas": 0
+  },
+  "rule_ids": [
+    "SBOM001",
+    "SBOM002"
+  ],
+  "findings": {
+    "SBOM001": 1,
+    "SBOM002": 1
+  }
+}

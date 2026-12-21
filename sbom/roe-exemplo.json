@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "expires_at": "2027-01-01T12:00:00Z",
+  "root": "/home/operador/copia-projeto",
+  "lockfiles": ["package-lock.json", "backend/Pipfile.lock"],
+  "policy": {"allow": ["MIT", "Apache-2.0"], "deny": ["AGPL-3.0-only"]}
+}

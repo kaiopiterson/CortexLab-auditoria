@@ -1,79 +1,107 @@
-# CortexLab Auditoria Defensiva v0.3 RC1
+# CortexLab Auditoria Defensiva — v1.0.0
 
-Python 3.9 ou superior, apenas biblioteca padrão.
+Suíte **local, offline e defensiva** de auditoria e verificação. Python 3.9+,
+**apenas biblioteca padrão**. A gravação privada e a leitura segura de arquivos
+exigem POSIX (Linux ou WSL). Licença [Apache-2.0](LICENSE).
 
-- auditar.py: triagem estática offline; retorna candidatos, não CVEs confirmadas. Rode sobre cópia local autorizada e estável; a saída pode conter caminhos privados. Veja README-v01.md para limites.
-- monitor_local.py: uma requisição HTTP GET por execução, apenas em 127.0.0.1 e nas rotas fixas /health, /healthz ou /readyz. Checa HTTP 200 e ausência de Set-Cookie. Não segue redirecionamentos e não coleta corpo, valores de cabeçalhos, endereço ou exceções. Não testa TLS, autenticação, exploração, nem conectividade externa.
-- inventario-cripto.csv: inventário manual para preparação pós-quântica da v0.1.
-- skills/triagem-defensiva/SKILL.md: instruções para triagem humana assistida por um LLM de sua escolha. Nenhuma integração ou redirecionamento para um provedor é automático.
+> Não é um scanner de CVEs, não é um DAST, não faz exploração e não é um
+> sandbox. Entrega **candidatos à revisão humana** e saídas sanitizadas, sob
+> consentimento explícito. Veja ["O que NÃO é"](#o-que-não-é) e o
+> [modelo de ameaça](docs/modelo-de-ameaca.md).
 
-Veja também o [guia de integração com LLMs e agentes](docs/guia-llms-e-agentes.md), com resumo filtrado e exemplo de Ollama local.
+## Visão geral
 
-## Inventário SBOM offline
+Ferramentas pequenas e independentes sobre um núcleo comum (consentimento por
+hash de RoE, escopo e escrita privada). Cada uma lê só o que o RoE autoriza e
+emite **apenas contagens e IDs** — nunca valores, caminhos ou trechos. Detalhes
+em [docs/arquitetura.md](docs/arquitetura.md).
 
-O módulo [`sbom/`](sbom/README.md) gera CycloneDX privado de lockfiles npm/Pipenv
-com política local de licenças e resumo sem metadados de componentes.
+## Módulos
 
-## Rodar localmente
+| Módulo | Faz | Status |
+|--------|-----|--------|
+| [`auditar.py`](README-v01.md) + [`resumir.py`] | Triagem estática offline (regex CFG/INV) e resumo sanitizado | Estável |
+| [`monitor_local.py`](#monitor-de-saúde-local) | 1 GET de saúde em `127.0.0.1`, rota fixa, sem sessão | Estável |
+| [`ativo/`](ativo/README.md) | Checagens defensivas (CORS/TLS/autorização sintética) isoladas em loopback, com RoE | Estável |
+| [`iac/`](iac/README.md) | Triagem de Terraform plan / CloudFormation / Kubernetes em JSON | Estável |
+| [`sbom/`](sbom/README.md) | Inventário CycloneDX 1.6 (npm/Pipenv) + política local de licenças | Estável |
+| [`segredos/`](segredos/README.md) | Detecção passiva de **indicadores** de credenciais; etapa opcional no pipeline | Estável |
+| [`avaliar/`](avaliar/README.md) | Contratos fixos sobre respostas sintéticas capturadas de modelos locais | Estável |
+| [`supply/`](supply/README.md) | SHA-256 de artefatos e consistência de campos de proveniência | Estável |
 
-    python3 -m unittest -v teste teste_monitor teste_pipeline
-    (umask 077; mkdir -p "$HOME/cortexlab-relatorios")
-    bash pipeline_seguro.sh /caminho/copia-local "$HOME/cortexlab-relatorios"
+Cada módulo tem `README.md`, `roe-exemplo.json` e `saida-exemplo.json`.
+Matriz detalhada em [docs/cobertura-e-limites.md](docs/cobertura-e-limites.md).
+
+## Fluxo recomendado
+
+1. **Triagem estática** da cópia local, pelo pipeline seguro (opcionalmente com
+   a etapa de `segredos/`):
+
+       (umask 077; mkdir -p "$HOME/cortexlab-relatorios")
+       bash pipeline_seguro.sh /caminho/copia-local "$HOME/cortexlab-relatorios"
+
+2. **Dependências e licenças** com `sbom/`; **IaC** com `iac/`; **integridade de
+   artefatos** com `supply/` — cada um com seu RoE confirmado. Um exemplo de
+   orquestração isolada está em
+   [docs/exemplos/pipeline-completo.sh](docs/exemplos/pipeline-completo.sh).
+
+3. **Verificação ativa** (`ativo/`) apenas em homologação isolada em loopback,
+   sob RoE; e **monitor de saúde** contínuo em máquina autorizada.
+
+4. **Avaliação** de capturas sintéticas de modelos locais com `avaliar/`.
+
+Todos os módulos usam os mesmos códigos de saída: `0` sucesso/sem achados,
+`2` revisão, `3` bloqueio de escopo, `4` falha operacional.
+
+## Monitor de saúde local
+
     python3 monitor_local.py --porta 3101 --rota /health
 
-Use uma instância de homologação cujo endpoint seja esperado como público apenas no contexto local, sem depender de autenticação nem criar sessão. A porta 3101 é apenas exemplo. Não mude a exposição do serviço para usar este kit. O monitor retorna 0 em sucesso e 2 quando a execução precisa de revisão.
+Uma requisição a `127.0.0.1`, sem seguir redirects, sem corpo, sem DNS/proxy.
+Retorna `0` em sucesso e `2` quando precisa de revisão. Para uso contínuo, veja
+o exemplo de cron em [README-v01.md](README-v01.md).
 
-## Rodar continuamente na máquina autorizada
+## Rodar os testes
 
-Depois de validar manualmente a rota e a porta, no cron do usuário não privilegiado:
+    bash run_tests.sh
 
-    */15 * * * * umask 077; /usr/bin/python3 /opt/cortexlab-auditoria/monitor_local.py --porta 3101 --rota /health >> "$HOME/.cortexlab-saude.jsonl"
+Executa a regressão da raiz e descobre os `test_*.py` de cada módulo, só com a
+biblioteca padrão. Versão das CLIs: `python3 auditar.py --version`.
 
-Ajuste os caminhos absolutos e configure rotação/retenção do arquivo. Cada linha é uma execução. Não trate uma falha isolada como incidente: cheque duas consecutivas antes de abrir triagem. Para a análise estática, rode em CI da sua cópia autorizada ou após alterações; não publique o JSON. No Windows, use o Agendador de Tarefas com o executável Python e os mesmos argumentos, enviando stdout para arquivo privado por um script local. Agendamento, alertas, modelo e uso em aplicações reais não vêm ativados.
+## Hook opcional (pre-commit)
 
-## Modelo de Ameaça (Threat Model)
+Copie/instale o [`.pre-commit-config.yaml`](.pre-commit-config.yaml): roda a
+regressão offline e a triagem local da árvore de trabalho, sem guardar
+relatórios. Ruff é opcional (configurado em `pyproject.toml`), não instalado.
 
-A triagem lê uma cópia local estável, sem importar nem executar o código auditado.
-O pipeline não grava o JSON bruto: ele envia os dados por pipe e só publica o
-resumo quando as duas etapas terminam com sucesso. O resumo aceita somente
-campos conhecidos: contagens, IDs de regra e, quando fornecido à CLI, sinais
-de saúde. Isso reduz a exposição de caminhos e trechos a um LLM, mas contagens
-ainda podem ser sensíveis; revise antes de compartilhar. O monitor é separado:
-usa HTTP em 127.0.0.1, sem proxy, DNS ou redirecionamento, com rotas fixas,
-reduzindo a superfície para requisições fora do escopo. Não é um sandbox, um
-scanner de CVEs, um DAST ou uma prova de segurança. Não rode sobre arquivos
-em mutação por terceiros. Use conta sem privilégios e saída privada, fora da
-origem, sem sincronização automática nem acesso de escrita por terceiros.
+## O que NÃO é
 
-CFG006 e CFG007 sinalizam padrões textuais de CORS aberto e de isenção CSRF
-em Django. São candidatos à revisão, não falhas confirmadas: contexto,
-configuração efetiva em produção e construções multilinha exigem análise.
+- **Não é scanner de CVEs** — `sbom/` inventaria lockfiles; não consulta bases
+  de vulnerabilidade. (Para CVEs, combine com ferramentas externas; ver
+  `docs/` adiante.)
+- **Não é DAST** e **não faz exploração** — `ativo/` roda checagens fixas em
+  loopback, não sonda aplicações reais.
+- **Não autentica assinaturas** nem atribui nível SLSA (`supply/`).
+- **Não valida credenciais** (`segredos/` vê formato, não confirma segredo).
+- **Não é sandbox** nem prova de segurança, licença ou conformidade.
 
-## Hook opcional
+## Modelo de ameaça
 
-O hook de exemplo usa somente a biblioteca padrão para testar casos sintéticos.
-Se já usar pre-commit, copie .pre-commit-config.yaml.example para
-.pre-commit-config.yaml e habilite o hook. O exemplo também roda a triagem local na árvore de trabalho, sem guardar relatórios.
-Não audita só o que está em stage e não bloqueia por quantidade de achados.
-O hook falha se a regressão falhar ou se o pipeline não conseguir gerar o resumo.
+Resumo consolidado em [docs/modelo-de-ameaca.md](docs/modelo-de-ameaca.md).
+Em uma frase: ler só o autorizado, não tocar a rede (salvo loopback no `ativo/`),
+e emitir apenas contagens e IDs sanitizados — revise antes de compartilhar.
 
-Ruff é opcional; o pyproject.toml não configura instalação do aplicativo.
+As regras `CFG006` e `CFG007` sinalizam padrões textuais de CORS aberto e de
+isenção de CSRF em Django: são candidatos à revisão, não falhas confirmadas.
 
-## Auditoria IaC offline
+## Documentação
 
-O módulo [`iac/`](iac/README.md) revisa planos Terraform, templates CloudFormation
-e manifests Kubernetes já exportados para JSON. Exige RoE confirmado e entrega
-apenas contagens e IDs de regra. Não acessa provedores, não executa código e
-não altera o pipeline padrão. O guia explica os formatos e limites.
+- [Arquitetura](docs/arquitetura.md) · [Modelo de ameaça](docs/modelo-de-ameaca.md)
+  · [Decisões de design (ADRs)](docs/decisoes-de-design.md)
+- [Cobertura e limites](docs/cobertura-e-limites.md) ·
+  [Guia de LLMs e agentes](docs/guia-llms-e-agentes.md)
+- [Contribuindo](CONTRIBUTING.md) · [Segurança](SECURITY.md) ·
+  [Changelog](CHANGELOG.md)
 
-## Avaliação offline de respostas sintéticas
-
-O módulo [avaliar/](avaliar/README.md) avalia capturas de teste com contratos
-fixos, sem rede nem execução de ferramentas, e retorna contagens e IDs.
-
-## Integridade de artefatos e triagem de segredos
-
-- [`supply/`](supply/README.md): checksums e consistência de campos de proveniência, sem autenticar assinaturas ou atribuir nível SLSA.
-- [`segredos/`](segredos/README.md): detecção passiva de indicadores, com seleção de padrões por RoE e integração opcional ao pipeline, sem valores, caminhos ou hashes de credenciais.
-
-Veja a [matriz de cobertura e limites](docs/cobertura-e-limites.md) antes de usar em homologação.
+Use apenas em cópias e ambientes autorizados, com dados sintéticos sempre que
+possível.

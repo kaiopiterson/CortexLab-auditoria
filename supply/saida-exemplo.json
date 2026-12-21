@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "mode": "supply_offline",
+  "status": "integridade_local_ok",
+  "signature_status": "nao_verificada",
+  "slsa_status": "nao_avaliado",
+  "counts": {
+    "artefatos": 1,
+    "integridade_ok": 1,
+    "divergencias": 0,
+    "sem_declaracao": 1,
+    "declaracao_inconsistente": 0,
+    "declaracao_nao_autenticada": 0
+  },
+  "rule_ids": [],
+  "findings": {}
+}

@@ -5,6 +5,8 @@ import argparse
 import json
 import sys
 
+__version__ = "1.0.0"
+
 RULES = ('CFG001', 'CFG002', 'CFG003', 'CFG004', 'CFG005', 'CFG006', 'CFG007', 'INV001')
 COUNTERS = ('lidos', 'ignorados', 'vistos', 'erros_leitura', 'achados_omitidos')
 MAX = 16 * 1024 * 1024
@@ -63,6 +65,7 @@ def summarize(static, health=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--version', action='version', version=f'cortexlab-auditoria {__version__}')
     p.add_argument('estatico', type=Path, help='Relatório estático; use - para ler de stdin.')
     p.add_argument('--saude', type=Path)
     a = p.parse_args()
