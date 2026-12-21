@@ -5,6 +5,8 @@ from http import client
 import json
 from time import monotonic
 
+__version__ = "1.0.0"
+
 ROUTES = ("/health", "/healthz", "/readyz")
 
 
@@ -33,6 +35,7 @@ def check(port, route):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"cortexlab-auditoria {__version__}")
     parser.add_argument("--porta", type=int, required=True)
     parser.add_argument("--rota", choices=ROUTES, default="/health")
     args = parser.parse_args()

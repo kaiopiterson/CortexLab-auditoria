@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "root": "/home/operador/release",
+  "expires_at": "2027-01-01T12:00:00Z",
+  "max_total_bytes": 104857600,
+  "artifacts": [
+    {
+      "path": "imagem.tar",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "provenance": null
+    }
+  ]
+}

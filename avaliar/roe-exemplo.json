@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "root": "/home/operador/fixtures-modelo",
+  "expires_at": "2027-01-01T12:00:00Z",
+  "mode": "synthetic_capture",
+  "cases": ["AV001", "AV002", "AV003"],
+  "capture_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

@@ -6,7 +6,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import List, Optional
 
-from . import report
+from . import __version__, report
 from .roe import ScopeError, load_scope
 from .runner import OP_ERRORS, Runner
 
@@ -20,6 +20,8 @@ class Parser(argparse.ArgumentParser):
 def parser() -> Parser:
     """Define os únicos parâmetros públicos."""
     p = Parser(description=__doc__)
+    p.add_argument("--version", action="version",
+                   version=f"cortexlab-auditoria {__version__}")
     run = p.add_subparsers(dest="command", required=True).add_parser("run")
     run.add_argument("--roe", required=True, type=Path)
     run.add_argument("--confirm-scope", required=True)

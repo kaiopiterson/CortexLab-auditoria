@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "mode": "avaliar_fixture_offline",
+  "status": "sem_achados",
+  "counts": {
+    "casos": 3,
+    "passaram": 3,
+    "revisar": 0
+  },
+  "rule_ids": [],
+  "findings": {}
+}

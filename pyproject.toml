@@ -1,7 +1,7 @@
 [project]
 name = "cortexlab-auditoria"
-version = "0.3.0rc1"
-description = "Triagem estática local e defensiva, com resumo por lista de campos permitidos."
+version = "1.0.0"
+description = "Suíte local e defensiva de auditoria offline: triagem estática, verificação ativa em loopback, IaC, SBOM, segredos, avaliação e integridade de artefatos."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }

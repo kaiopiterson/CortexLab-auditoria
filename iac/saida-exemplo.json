@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "mode": "iac_offline",
+  "status": "revisar",
+  "counts": {
+    "documentos": 1,
+    "recursos": 1,
+    "inconclusivos": 0
+  },
+  "rule_ids": [
+    "IAC003"
+  ],
+  "findings": {
+    "IAC003": 1
+  }
+}
