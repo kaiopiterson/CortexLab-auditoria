@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+[[ $# -eq 2 ]] || fail 'Uso: bash pipeline_seguro.sh COPIA_LOCAL DIRETORIO_PRIVADO_EXISTENTE'
+
+[[ -d "$1" && ! -L "$1" ]] || fail 'Origem inválida: informe uma pasta, não um link.'
+[[ -d "$2" && ! -L "$2" ]] || fail 'Crie primeiro uma pasta privada de saída, fora da origem.'
+origem=$(cd -- "$1" && pwd -P)
+destino=$(cd -- "$2" && pwd -P)
+if [[ "$destino" == "$origem" || "$destino" == "$origem/"* ]]; then
+    fail 'A saída deve ficar fora da pasta auditada.'
+fi
+
+python3 -I - "$destino" <<'PY_CHECK' || fail 'A pasta de saída precisa pertencer ao usuário e não pode dar acesso ao grupo ou a outros.'
+import os
+import stat
+import sys
+
+info = os.stat(sys.argv[1])
+sys.exit(0 if info.st_uid == os.getuid() and not stat.S_IMODE(info.st_mode) & 0o077 else 1)
+PY_CHECK
+
+scripts=$(cd -- "$(dirname -- "$0")" && pwd -P)
+run=$(mktemp -d -- "$destino/execucao.XXXXXXXX")
+tmp="$run/.resumo.tmp"
+cleanup() {
+    rm -f -- "$tmp"
+    rmdir -- "$run" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if ! python3 -I "$scripts/auditar.py" "$origem" |
+     python3 -I "$scripts/resumir.py" - > "$tmp"; then
+    fail 'Auditoria ou sanitização falhou. Nenhum relatório final foi publicado.'
+fi
+[[ -s "$tmp" ]] || fail 'Sanitização produziu saída vazia.'
+mv -- "$tmp" "$run/sanitizado.json"
+trap - EXIT INT TERM
+printf '%s\n' "$run/sanitizado.json"

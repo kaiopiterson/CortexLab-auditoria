@@ -1,17 +1,21 @@
-"""Projeta somente contagens e IDs conhecidos da v0.2; não copia trechos ou caminhos."""
+"""Projeta somente contagens e IDs conhecidos; não copia trechos ou caminhos."""
 from collections import Counter
 from pathlib import Path
 import argparse
 import json
+import sys
 
-RULES = ('CFG001', 'CFG002', 'CFG003', 'CFG004', 'CFG005', 'INV001')
+RULES = ('CFG001', 'CFG002', 'CFG003', 'CFG004', 'CFG005', 'CFG006', 'CFG007', 'INV001')
 COUNTERS = ('lidos', 'ignorados', 'vistos', 'erros_leitura', 'achados_omitidos')
 MAX = 16 * 1024 * 1024
 
 
 def read_json(path):
-    with path.open('rb') as f:
-        raw = f.read(MAX + 1)
+    if str(path) == '-':
+        raw = sys.stdin.buffer.read(MAX + 1)
+    else:
+        with path.open('rb') as f:
+            raw = f.read(MAX + 1)
     if len(raw) > MAX:
         raise ValueError('Arquivo acima do limite.')
     value = json.loads(raw)
@@ -59,9 +63,11 @@ def summarize(static, health=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('estatico', type=Path)
+    p.add_argument('estatico', type=Path, help='Relatório estático; use - para ler de stdin.')
     p.add_argument('--saude', type=Path)
     a = p.parse_args()
+    if a.saude is not None and str(a.saude) == '-':
+        p.error('--saude requer um arquivo local.')
     try:
         result = summarize(read_json(a.estatico), read_json(a.saude) if a.saude else None)
     except (ValueError, OSError, RecursionError):

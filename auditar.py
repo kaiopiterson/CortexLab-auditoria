@@ -19,6 +19,8 @@ RULES = [
     ("CFG003", "alta", r"^\s*permissions\s*:\s*['\"]?write-all\b", "Substituir permissões amplas pelo mínimo necessário no workflow."),
     ("CFG004", "média", r"\b(?:verify\s*=\s*False\b|rejectUnauthorized\s*:\s*false\b|strict-ssl\s*=\s*false\b|insecure_skip_verify\s*=\s*true\b)", "Confirmar contexto e manter validação TLS ativa; usar a cadeia de confiança aprovada."),
     ("CFG005", "média", r"^\s*(?:DEBUG|DJANGO_DEBUG)\s*[:=]\s*['\"]?(?:true|1|yes)\b", "Verificar se depuração está desativada no ambiente de produção."),
+    ("CFG006", "média", r"""(?:\ballow_origins\s*=\s*\[\s*['"]\*['"]\s*,?\s*\]|^\s*(?:add_header\s+)?['"]?Access-Control-Allow-Origin['"]?(?:\s*:\s*|\s+)['"]?\*['"]?\s*(?:;\s*|always\s*;\s*)?(?:#.*)?$)""", "Confirmar se o recurso deve ser público; restrinja origens quando necessário."),
+    ("CFG007", "média", r"""^\s*@(?:django\.views\.decorators\.csrf\.)?csrf_exempt\b(?=\s*(?:\(|#|$))""", "Confirmar a justificativa da isenção de CSRF e manter a proteção quando aplicável."),
     ("INV001", "inventário", r"\b(?:RSA|ECDSA|ECDH|X25519|Ed25519|ML[-_ ]?KEM|ML[-_ ]?DSA|SLH[-_ ]?DSA|JWKS)\b", "Confirmar uso real, biblioteca, finalidade, responsável e plano de migração conforme NIST."),
 ]
 RULES = [(i, severity, re.compile(rx, re.I), advice) for i, severity, rx, advice in RULES]
@@ -81,7 +83,7 @@ def inspect(root):
                                         "linha": line_no, "orientacao": advice, "estado": "revisao_humana"})
         if truncated:
             break
-    return {"versao": "0.1", "tipo": "triagem_estatica_offline", "contagem": counters,
+    return {"versao": "0.3", "tipo": "triagem_estatica_offline", "contagem": counters,
             "cobertura_incompleta": bool(truncated or counters["erros_leitura"] or counters["achados_omitidos"]),
             "arquivos_dependencias": dependencies, "achados": entries}
 

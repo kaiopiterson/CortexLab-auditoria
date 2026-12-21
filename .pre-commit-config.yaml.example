@@ -1,0 +1,19 @@
+# Opcional: copie para .pre-commit-config.yaml se usar o pre-commit.
+repos:
+  - repo: local
+    hooks:
+      - id: cortexlab-regressao-offline
+        name: CortexLab — triagem defensiva em casos sintéticos
+        entry: python3 -m unittest teste teste_pipeline
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: cortexlab-triagem-local
+        name: CortexLab — triagem estática offline da árvore de trabalho
+        entry: >-
+          bash -c 'set -eu; umask 077; dir="$(mktemp -d /tmp/cortexlab-hook.XXXXXXXX)";
+          trap "rm -rf -- \"$dir\"" EXIT;
+          bash pipeline_seguro.sh . "$dir" >/dev/null'
+        language: system
+        pass_filenames: false
+        always_run: true
