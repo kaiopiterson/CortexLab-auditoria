@@ -1,0 +1,4 @@
+[
+  {"perfil": "nmap_servicos", "alvo": "10.10.0.10"},
+  {"perfil": "testssl", "alvo": "10.10.0.10"}
+]

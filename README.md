@@ -23,6 +23,7 @@ em [docs/arquitetura.md](docs/arquitetura.md).
 | [`auditar.py`](README-v01.md) + [`resumir.py`] | Triagem estática offline (regex CFG/INV) e resumo sanitizado | Estável |
 | [`monitor_local.py`](#monitor-de-saúde-local) | 1 GET de saúde em `127.0.0.1`, rota fixa, sem sessão | Estável |
 | [`ativo/`](ativo/README.md) | Checagens defensivas (CORS/TLS/autorização sintética) isoladas em loopback, com RoE | Estável |
+| [`ativo_autorizado/`](ativo_autorizado/README.md) | Scanners externos não-destrutivos contra allowlist do lab, com aprovação humana por ação | Estável |
 | [`iac/`](iac/README.md) | Triagem de Terraform plan / CloudFormation / Kubernetes em JSON | Estável |
 | [`sbom/`](sbom/README.md) | Inventário CycloneDX 1.6 (npm/Pipenv) + política local de licenças | Estável |
 | [`segredos/`](segredos/README.md) | Detecção passiva de **indicadores** de credenciais; etapa opcional no pipeline | Estável |

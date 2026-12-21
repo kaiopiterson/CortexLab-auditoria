@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "roe_id": "lab-pentest-01",
+  "expires_at": "2027-01-01T12:00:00Z",
+  "allow_targets": ["10.10.0.0/24", "192.168.56.20/32"],
+  "deny_targets": ["10.10.0.254/32"],
+  "profiles": ["nmap_servicos", "testssl"],
+  "limits": {"timeout_seconds": 120, "max_actions": 20}
+}
