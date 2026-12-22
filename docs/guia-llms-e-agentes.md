@@ -1,5 +1,22 @@
 # CortexLab Auditoria — guia de uso com LLMs e agentes
 
+## Agente cego e provedores externos
+
+No CortexLab, “agente cego” significa que o modelo recebe apenas campos
+permitidos de um resumo produzido localmente: contagens, IDs fixos e estados
+previstos no contrato. Evidências brutas, dados de clientes, segredos e texto
+livre ficam fora do contexto do modelo.
+
+O MCP por stdio é local, mas isso não torna local o contexto do cliente que
+o chama. Um cliente conectado a um provedor externo pode transmitir o prompt
+e os argumentos antes de o servidor MCP validar o pedido. Prepare e valide
+o resumo fora do modelo, antes de anexá-lo ou montar a requisição. Não dê ao
+modelo acesso ao diretório de evidências ou a ferramentas que leiam dados brutos.
+
+O fluxo de revisão do repositório não chama a API da OpenAI nem garante o que
+um cliente externo transmite. Teste a requisição final com dados sintéticos e
+um transporte simulado antes de permitir qualquer uso com dados de clientes.
+
 ## O que existe hoje
 
 A interface CLI → JSON → revisão pode ser usada com o [plugin MCP](revisao-mcp.md).

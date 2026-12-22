@@ -16,7 +16,9 @@ O [plugin MCP 0.3.0](docs/revisao-mcp.md) oferece `revisar_contagens` e
 explica o [agente](agente/orquestrador_deterministico.py), o
 [gateway](gateway/policy_engine.py), o [contrato MCP](mcp_servers/acesso.py)
 e o [plano sintético](planos/acesso-sintetico.json). A avaliação usa
-observações fornecidas pelo operador e não faz requisições.
+observações fornecidas pelo operador e não faz requisições. O [guia do agente
+cego](docs/guia-llms-e-agentes.md#agente-cego-e-provedores-externos) distingue o
+resumo destinado ao modelo das evidências que devem permanecer locais.
 
 Ferramentas pequenas e independentes sobre um núcleo comum (consentimento por
 hash de RoE, escopo e escrita privada). Cada uma lê só o que o RoE autoriza e
@@ -96,8 +98,8 @@ relatórios. Ruff é opcional (configurado em `pyproject.toml`), não instalado.
 ## Modelo de ameaça
 
 Resumo consolidado em [docs/modelo-de-ameaca.md](docs/modelo-de-ameaca.md).
-Em uma frase: ler só o autorizado, não tocar a rede (salvo loopback no `ativo/`),
-e emitir apenas contagens e IDs sanitizados — revise antes de compartilhar.
+O fluxo de revisão local não faz requisições externas. Os módulos de rede são
+separados; veja o escopo de cada um. Revise contagens e IDs antes de compartilhar.
 
 As regras `CFG006` e `CFG007` sinalizam padrões textuais de CORS aberto e de
 isenção de CSRF em Django: são candidatos à revisão, não falhas confirmadas.

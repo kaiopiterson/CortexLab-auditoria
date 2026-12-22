@@ -39,14 +39,3 @@ class PolicyEngine:
                 estado = "bloqueios_indevidos"
             decisions.append(Decision(controle, estado))
         return decisions
-
-def validate_tool_call(self, tool: str, arguments: dict,
-                       approval_token: Optional[str] = None) -> Decision:
-    """Novo: valida chamadas MCP de ferramentas de segurança.
-    Método separado do validate() atual (que valida contrato de dados).
-    """
-    ...
-
-def args_hash(self, tool: str, args: dict) -> str:
-    """Novo: hash determinístico dos argumentos para aprovação humana."""
-    ...
