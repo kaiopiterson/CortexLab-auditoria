@@ -45,3 +45,26 @@ class Acesso(unittest.TestCase):
             response = self.call()
             self.assertEqual(response["error"]["code"], -32602)
             self.assertNotIn("NAO_REPETIR", json.dumps(response))
+
+    def test_cli_recusa_modo_llm_sem_expor_argumentos(self):
+        for flags in (["--use-llm"], ["--habilitar-agente-cego", "--use-llm"],
+                      ["--NAO_REPETIR"]):
+            with self.subTest(flags=flags):
+                proc = subprocess.run(
+                    [sys.executable, "-B", "-m", "agente.orquestrador_deterministico", *flags],
+                    input=json.dumps(self.plano), text=True, capture_output=True,
+                    cwd=Path(__file__).resolve().parent, timeout=10,
+                )
+                self.assertEqual(proc.returncode, 2)
+                self.assertEqual(proc.stdout, "")
+                self.assertNotIn("NAO_REPETIR", proc.stderr)
+
+    def test_cli_recusa_campo_privado_sem_echo(self):
+        proc = subprocess.run(
+            [sys.executable, "-B", "-m", "agente.orquestrador_deterministico"],
+            input=json.dumps(dict(self.plano, cliente="NAO_REPETIR")), text=True,
+            capture_output=True, cwd=Path(__file__).resolve().parent, timeout=10,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.stdout, "")
+        self.assertEqual(proc.stderr.strip(), "Plano recusado")

@@ -5,6 +5,7 @@ expectativas fixas de um serviço com contas e empresas isoladas. Use a matriz
 apenas quando essas expectativas corresponderem à política da aplicação.
 O módulo [ativo](../ativo/README.md) continua separado e restrito a loopback.
 O agente não inicia esse módulo, não abre conexões e não concede autorizações.
+A CLI é exclusivamente local e recusa opções de execução via LLM.
 
 ## Demonstração a partir da raiz
 

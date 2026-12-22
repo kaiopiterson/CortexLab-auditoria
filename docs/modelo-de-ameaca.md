@@ -12,8 +12,10 @@ veja o `README.md` de cada um e `docs/cobertura-e-limites.md`.
    hash canônico, com prazo de até 7 dias e kill-switch por variável de ambiente.
 3. **Não escapar do escopo.** Leitura limitada a caminhos autorizados, com
    `O_NOFOLLOW` e limites de tamanho; escrita só em pasta privada fora da cópia.
-4. **Não tocar a rede.** Exceto `ativo/`, restrito a loopback com allowlist de
-   CIDR, TLS verificado e sem redirects.
+4. **Separar a revisão das verificações de rede.** A revisão MCP e a avaliação
+   por observações são locais. O monitor de saúde e `ativo/` usam loopback.
+   `ativo_autorizado/` é um módulo separado com escopo e aprovações próprios;
+   ele não é acionado pelas ferramentas de revisão MCP.
 
 ## Ativos protegidos
 
@@ -51,7 +53,8 @@ veja o `README.md` de cada um e `docs/cobertura-e-limites.md`.
   exemplo e um segredo real pode não ter indicador).
 - **Não é sandbox** e não isola contra outro processo do mesmo usuário.
 - Contagens ainda podem ser sensíveis em contexto — **revise antes de
-  compartilhar**.
+  compartilhar**. O servidor MCP não controla o que um cliente transmite a um
+  provedor externo; faça a filtragem antes de montar a requisição.
 
 ## Premissas
 
