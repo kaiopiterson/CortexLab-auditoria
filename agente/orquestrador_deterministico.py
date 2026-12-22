@@ -27,6 +27,10 @@ def main():
     print(json.dumps(resultado))
     return int(resultado["revisao_necessaria"])
 
+ap.add_argument("--habilitar-agente-cego", action="store_true",
+                help="Ativa execução via agente cego (opt-in, modo defensivo permanece padrão)")
+ap.add_argument("--use-llm", action="store_true",
+                help="Usa LLM executor cego (requer --habilitar-agente-cego)")
 
 if __name__ == "__main__":
     sys.exit(main())
