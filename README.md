@@ -32,7 +32,7 @@ em [docs/arquitetura.md](docs/arquitetura.md).
 
 | Módulo | Faz | Status |
 |--------|-----|--------|
-| [`auditar.py`](README-v01.md) + [`resumir.py`] | Triagem estática offline (regex CFG/INV) e resumo sanitizado | Estável |
+| [`auditar.py`](README-v01.md) + [`resumir.py`] | Triagem estática offline (regex CFG/INV), incluindo CSS por padrão, e resumo sanitizado | Estável |
 | [`monitor_local.py`](#monitor-de-saúde-local) | 1 GET de saúde em `127.0.0.1`, rota fixa, sem sessão | Estável |
 | [`ativo/`](ativo/README.md) | Checagens defensivas (CORS/TLS/autorização sintética) isoladas em loopback, com RoE | Estável |
 | [`ativo_autorizado/`](ativo_autorizado/README.md) | Scanners externos não-destrutivos contra allowlist do lab, com aprovação humana por ação | Estável |
