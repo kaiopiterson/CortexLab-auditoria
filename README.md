@@ -11,6 +11,9 @@ exigem POSIX (Linux ou WSL). Licença [Apache-2.0](LICENSE).
 
 ## Visão geral
 
+A [trilha de revisão local](docs/revisao-causal.md) registra em JSONL o resultado
+da revisão de um resumo estático sem incluir os dados de entrada.
+
 O [plugin MCP 0.3.0](docs/revisao-mcp.md) oferece `revisar_contagens` e
 `avaliar_acesso`. O [guia de avaliação de acesso](docs/modo-ativo.md)
 explica o [agente](agente/orquestrador_deterministico.py), o
