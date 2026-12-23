@@ -17,4 +17,4 @@ jobs:
         run: |
           unset CORTEXLAB_TEST_PLUGIN
           python3 --version
-          python3 -B -m unittest -v test_acesso test_revisao_mcp tests.test_causal_trace
+          python3 -B -m unittest -v test_acesso test_revisao_mcp tests.test_causal_trace tests.test_css

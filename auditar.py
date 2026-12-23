@@ -11,7 +11,7 @@ __version__ = "1.0.0"
 
 SKIP = {".git", ".venv", "venv", "node_modules", "dist", "build", ".next", "__pycache__", "vendor", "coverage", ".idea"}
 EXT = {".yml", ".yaml", ".json", ".toml", ".ini", ".cfg", ".conf", ".py", ".js", ".ts", ".jsx", ".tsx", ".go", ".rs", ".java", ".kt", ".cs", ".tf", ".sh", ".ps1", ".properties"}
-EXT.update({".mjs", ".cjs", ".html"})
+EXT.update({".mjs", ".cjs", ".html", ".css"})
 LOCKS = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "poetry.lock", "uv.lock", "requirements.txt", "go.sum", "cargo.lock", "composer.lock", "gradle.lockfile"}
 MAX_BYTES = 512 * 1024
 MAX_SEEN = 50_000
